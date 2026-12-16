@@ -10,7 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MapPin, Star, DollarSign, Clock, Utensils } from 'lucide-react-native';
 import { useLocalSearchParams } from 'expo-router';
+import Constants from 'expo-constants';
 
+const apiKey = Constants.expoConfig?.extra?.GOOGLE_PLACES_API_KEY;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const CARD_WIDTH = Platform.OS === 'web' ? Math.min(400, SCREEN_WIDTH * 0.9) : SCREEN_WIDTH * 0.9;
 const SWIPE_THRESHOLD = CARD_WIDTH * 0.3;
@@ -79,6 +81,8 @@ export default function DiscoverScreen() {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
   });
 
   const nextCard = () => {

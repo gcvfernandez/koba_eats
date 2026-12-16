@@ -42,63 +42,67 @@ const CreateSession = () => {
         setShowTimePicker(true);
     };
 
-    const onDateChange = (event: any, selectedDate?: Date) => { // Type for event and make selectedDate optional
+    const onDateChange = (event: any, selectedDate?: Date) => { 
         setShowDatePicker(false);
         if (selectedDate) {
             setDate(selectedDate);
         }
     };
 
-    const onTimeChange = (event: any, selectedDate?: Date) => { // Type for event and make selectedDate optional
-        setShowTimePicker(false);
-        if (selectedDate) {
-            setDate(selectedDate);
+    const onTimeChange = (event: any, selectedDate?: Date) => { 
+        if (!selectedDate) return;
+
+        const prevMinutes = date.getMinutes();
+        const newMinutes = selectedDate.getMinutes();
+    
+        if (prevMinutes !== newMinutes) {
+            setShowTimePicker(false); 
         }
+    
+        setDate(selectedDate); 
     };
 
     return (
-            <View style={styles.container}>
-                <Text style={styles.heading}>Create a New Session</Text>
+        <View style={styles.container}>
+            <Text style={styles.heading}>Create a New Session</Text>
 
-                <TextInput
-                    placeholder="Session name (e.g. Justin's Farewell)"
-                    value={sessionName}
-                    onChangeText={setSessionName}
-                    style={styles.input}
+            <Text style={styles.label}>Pick a date</Text>
+            <Pressable style={styles.pickerButton} onPress={showDatepickerHandler}>
+                <Text>{formatDate(date)}</Text>
+            </Pressable>
+
+            <Text style={styles.label}>Pick a time</Text>
+            <Pressable style={styles.pickerButton} onPress={showTimepickerHandler}>
+                <Text>{formatTime(date)}</Text>
+            </Pressable>
+
+            {showDatePicker && (
+                <DateTimePicker
+                    value={date}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'inline' : 'default'}
+                    onChange={onDateChange}
                 />
+            )}
 
-                <Text style={styles.label}>Pick a date</Text>
-                <Pressable style={styles.pickerButton} onPress={showDatepickerHandler}>
-                    <Text>{formatDate(date)}</Text>
-                </Pressable>
-
-                <Text style={styles.label}>Pick a time</Text>
-                <Pressable style={styles.pickerButton} onPress={showTimepickerHandler}>
-                    <Text>{formatTime(date)}</Text>
-                </Pressable>
-
-                {showDatePicker && (
-                    <DateTimePicker
-                        value={date}
-                        mode="date"
-                        display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                        onChange={onDateChange}
-                    />
-                )}
-
-                {showTimePicker && (
-                    <DateTimePicker
-                        value={date}
-                        mode="time"
-                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                        onChange={onTimeChange}
-                    />
-                )}
-
-                <Pressable style={styles.button} onPress={handleCreateSession}>
-                    <Text style={styles.buttonText}>Create Session</Text>
-                </Pressable>
-            </View>
+            {showTimePicker && (
+                <DateTimePicker
+                    value={date}
+                    mode="time"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={onTimeChange}
+                />
+            )}
+            <TextInput
+                placeholder="Session name (e.g. Justin's Farewell)"
+                value={sessionName}
+                onChangeText={setSessionName}
+                style={styles.input}
+            />
+            <Pressable style={styles.button} onPress={handleCreateSession}>
+                <Text style={styles.buttonText}>Create Session</Text>
+            </Pressable>
+        </View>
     );
 };
 
@@ -112,6 +116,7 @@ const styles = StyleSheet.create({
     heading: {
         fontSize: 22,
         fontWeight: '600',
+        marginTop: 20,
         marginBottom: 20,
     },
     input: {
